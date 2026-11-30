@@ -11,6 +11,8 @@
             ],
             ignoredClasses: ["gist"],
             macros: {
+                // Basic math
+                "\\dd": "\\mathrm{d}",
                 "\\vect": "\\mathbf{#1}",                        // abstract vector
                 "\\cvect": "\\boldsymbol{#1}",
                 "\\basis": "\\mathcal{#1}_{#2}",                  // basis of vector space
@@ -38,7 +40,9 @@
                 "\\SL:": "\\operatorname{SL}",
                 "\\GL": "\\operatorname{GL}",
                 // 
-                "\\t": "^{\\mathsf{T}}",
+                "\\t": "^{\\mkern-1.5mu\\mathsf{T}}",
+                "\\sym": "\\operatorname{sym}",
+                "\\asym": "\\operatorname{asym}",
                 "\\id": "\\mat{I}",                            // identity matrix
                 "\\R": "\\field{R}",
                 "\\Z": "\\field{Z}",
@@ -58,6 +62,10 @@
                 "\\BaseCW": "\\basis{C}{W}",
                 "\\BaseE": "\\basis{E}{}",
                 "\\BaseH": "\\basis{H}{}",
+                // Mechanics
+                "\\F": "\\vect{F}",
+                "\\stress": "\\cvect{\\sigma}",
+                "\\strain": "\\cvect{\\varepsilon}",
             },
             throwOnError: false
         };

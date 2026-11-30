@@ -10,13 +10,17 @@ tags:
 - Stress
 - Strain
 - Note
-image: 
+image: /images/Nev-Alice-3.jpg
+imageObjectPosition: "center 8%"
 math: true
 comments: true
-draft: true
 ---
 
 *相场模拟中经常遇到需要耦合力学的情况，之前的线性代数笔记系列还是太墨迹了，直接快进到连续介质力学吧（）*
+
+*本次选曲依旧是 [凋叶棕 (RD-Sounds)](http://www.rd-sounds.com/)的曲子，出自专辑《宴》的 **月光照らすはシリアルキラー**，有点爵士的味道，豪庭！头图依旧选择的是 [**Neve_AI**](https://x.com/Neve_AI) 绘制的 AI 图，可爱捏~*
+
+{{<music auto="https://music.163.com/#/song?id=850787" loop="none">}}
 
 ## 连续介质力学
 
@@ -36,8 +40,8 @@ draft: true
 其实都是非常基本的假设，但它们的作用都相当大。值得一提的是后两者，即动量与角动量守恒，他们在牛顿的质点力学框架下表示为：
 
 $$
-\frac{\mathrm{d}}{\mathrm{d} t} \sum_i m_i \vect{v_i} = 0;\quad
-\frac{\mathrm{d}}{\mathrm{d} t} \sum_i \vect{x_i} \times m_i \vect{v_i} = 0,
+\frac{\dd}{\dd t} \sum_i m_i \vect{v_i} = 0;\quad
+\frac{\dd}{\dd t} \sum_i \vect{x_i} \times m_i \vect{v_i} = 0,
 $$
 
 其中，$t$ 是时间，$m_i$ 代表第 $i$ 个质点的质量，$\vect{v_i}$ 为对应的速度，$\vect{x_i}$ 则是对应的位置矢量。角动量守恒这里值得多聊一句，我们知道角动量的计算是要针对某个轴/某个点的，这里计算角动量时参考的点则是参考坐标系的原点 $\vect{O}$。这两者在连续介质力学中，由于我们考虑的对象从质点转移到了连续介质，需要考虑材料内部与外部受力的总和，因此我们需要对这两者的数学表达形式进行一些改动。然而在这之前，我们先介绍一些基础数学工具，另外再介绍几个基本概念。
@@ -75,13 +79,17 @@ $$ A_{ij}x_j, $$
 
 ### 张量乘法
 
-张量之间可以进行加法和乘法，加法自然是对应位置相加即可，我们主要关心乘法。
+张量之间可以进行加法和乘法，加法自然是对应位置相加即可，我们主要关心乘法。对张量而言，乘法主要考虑指标间如何缩并，也就是怎么应用 Einstein 求和约定。
 
-对张量而言，乘法主要考虑指标间如何缩并，也就是怎么应用 Einstein 求和约定。一般称张量的相邻指标缩并为 *点积*。如二阶张量的点积 $\mat{A}\cdot \mat{B}$ 的指标记号为 $A_{ij}B_{jk}$；可以定义双点积 $\mat{A}:\mat{B}$ 的指标为 $A_{ij} B_{ij}$，$\mat{A}\cdotp\cdotp\mat{B}$ 的指标为 $A_{ij}B_{ji}$；
+一般称张量的相邻指标缩并为 *点积*。如二阶张量的点积 $\mat{A}\cdot \mat{B}$ 的指标记号为 $A_{ij}B_{jk}$；可以定义双点积 $\mat{A}:\mat{B}$ 的指标为 $A_{ij} B_{ij}$，$\mat{A}\cdotp\cdotp\mat{B}$ 的指标为 $A_{ij}B_{ji}$；在单点积的情况下我们通常不写出中间的点，直接将两个张量放在一起表示它们之间做一次点积。虽然这种写法非常，极其邪恶，但是由于不少教材/文献都喜欢这么写，我表示投降……另外还有一些更极端的做法，即便是双点积也省略不写而是依靠上下文判断，这里非常不鼓励这种做法，也不多提这点了。
 
-对一阶张量可以定义叉积，如 $\vect{a}$ 与 $\vect{b}$ 之间的叉积 $\vect{a}\times\vect{b}$ 可以用指标记为 $\epsilon_{ijk}a_j b_k$。
+对一阶张量可以定义叉积，如 $\vect{a}$ 与 $\vect{b}$ 之间的叉积 $\vect{a}\times\vect{b}$ 可以用指标记为 $\epsilon_{ijk}a_j b_k$。更高阶的张量之间也可以定义叉积，但是关于缩并哪些指标的问题有待进一步讨论。
 
-此外，任何两个张量都可以做并积，即不缩并任何指标，这里就不写出指标记号了。这样做也被称为张量积。
+一阶张量由于可以看作向量，故可以定义其内积，记为 $\vect{a}\t\vect{a}$，其中 $\cdot\t$ 为转置。对于一阶张量而言，转置在指标记号下没有变化，但我们坚持这样记述，因为 *内积实际上需要度量张量并区分上下标，但我们暂时不做区分*，为了凸显内积的具体计算我们还是坚持使用转置记号。
+
+此外，任何两个张量都可以做并积，即不缩并任何指标，这样做也被称为张量积，记作 $A\otimes B$，由于用的不多，这里就不写出指标记号了。
+
+总之，张量乘法的张量记号可能会有歧义，最清晰的做法还是用指标记号写出，无外乎三种情况：缩并若干个指标，有 Levi-Civita 符号参与的缩并，以及不缩并任何指标。
 
 ### 张量对坐标的导数
 
@@ -127,23 +135,23 @@ $$ \vect{b} = \vect{b}(\vect{x}), $$
 
 由于要考察的对象是连续介质，我们不能再从单独的质点出发，而应该重新构建整个动量守恒方程，而我们的计划是从宏观的牛顿第二定律（的原始版本）出发，得到用面力和体力表达的动量守恒方程。根据牛顿第二定律，物体动量的变化率的值就是合外力，而对于静止不动的一个材料块而言，它的合外力构成为外部的体力与面力的作用：
 
-$$ F_{\mathrm{ext}} = \int_{\partial V} \vect{t} \,\mathrm{d} A + \int_{V} \vect{b} \,\mathrm{d} V, $$
+$$ F_{\mathrm{ext}} = \int_{\partial V} \vect{t} \,\dd A + \int_{V} \vect{b} \,\dd V, $$
 
 而物体动量的变化率则表达为：
 
-$$ \frac{\mathrm{d}}{\mathrm{d}t} \int_V \rho \vect{v} \,\mathrm{d} V, $$ 
+$$ \frac{\dd}{\dd t} \int_V \rho \vect{v} \,\dd V, $$ 
 
 其中 $\rho$ 是材料体的密度，而 $\vect{v}$ 则是材料的速度场。我们假设密度和速度是连续的且积分可以与求导换序，由上式可以得到：
 
-$$ \frac{\mathrm{d}}{\mathrm{d}t} \int_V \rho \vect{v} \,\mathrm{d} V = \int_V ( \frac{\mathrm{d} \rho}{\mathrm{d}t}   \vect{v} + \frac{\mathrm{d} \vect{v}}{\mathrm{d}t}   \rho ) \,\mathrm{d} V, $$
+$$ \frac{\dd}{\dd t} \int_V \rho \vect{v} \,\dd V = \int_V ( \frac{\dd \rho}{\dd t}   \vect{v} + \frac{\dd \vect{v}}{\dd t}   \rho ) \,\dd V, $$
 
 在这里我们进一步假设密度不随时间发生变化，并且记速度对时间的求导（加速度）为 $\vect{a}$，上式得到：
 
-$$ \frac{\mathrm{d}}{\mathrm{d}t} \int_V \rho \vect{v} \,\mathrm{d} V = \int_V \rho \vect{a} \,\mathrm{d} V, $$
+$$ \frac{\dd}{\dd t} \int_V \rho \vect{v} \,\dd V = \int_V \rho \vect{a} \,\dd V, $$
 
 那么根据牛顿第二定律，我们将上面的公式进一步组合，让动量变化率等于合外力，就有：
 
-$$ \int_V \rho \vect{a} \,\mathrm{d} V =  \int_{\partial V} \vect{t} \,\mathrm{d} A + \int_{V} \vect{b} \,\mathrm{d} V, $$
+$$ \int_V \rho \vect{a} \,\dd V =  \int_{\partial V} \vect{t} \,\dd A + \int_{V} \vect{b} \,\dd V, $$
 
 这便是适合于连续介质力学的动量守恒表达式。
 
@@ -155,23 +163,23 @@ $$ \int_V \rho \vect{a} \,\mathrm{d} V =  \int_{\partial V} \vect{t} \,\mathrm{d
 
 其实角动量守恒的公式应该和动量守恒的公式很像，因为都是讲物体的总角动量对时间求偏导等于 $0$。而对于受到外力（面力和体力）作用下的一个具有速度场 $\vect{v}$ 的材料，它关于原点 $\vect{O}$ 的角动量变化率很容易写出：
 
-$$ \frac{\mathrm{d}}{\mathrm{d} t}\int_V \rho \vect{x} \times \vect{v} \, \mathrm{d} V, $$
+$$ \frac{\dd}{\dd t}\int_V \rho \vect{x} \times \vect{v} \, \dd V, $$
 
 这里的符号我们也都定义过了。我们依旧考虑积分和求导互换，然后拆开求导，由于材料体的密度不随时间变化，位置 $\vect{x}$ 对时间的求导得到速度 $\vect{v}$，而速度对时间的偏导则是加速度 $\vect{a}$，我们得到：
 
-$$ \frac{\mathrm{d}}{\mathrm{d} t}\int_V \rho \vect{x} \times \vect{v} \, \mathrm{d} V = \int_V \rho \vect{v} \times \vect{v} \, \mathrm{d} V + \int_V \rho \vect{x} \times \vect{a} \, \mathrm{d} V,  $$
+$$ \frac{\dd}{\dd t}\int_V \rho \vect{x} \times \vect{v} \, \dd V = \int_V \rho \vect{v} \times \vect{v} \, \dd V + \int_V \rho \vect{x} \times \vect{a} \, \dd V,  $$
 
 而向量对自己做叉乘得到的结果则是零向量 $\vect{O}$，上面的公式进一步可以得到：
 
-$$ \frac{\mathrm{d}}{\mathrm{d} t}\int_V \rho \vect{x} \times \vect{v} \, \mathrm{d} V = \int_V \rho \vect{x} \times \vect{a} \, \mathrm{d} V, $$
+$$ \frac{\dd}{\dd t}\int_V \rho \vect{x} \times \vect{v} \, \dd V = \int_V \rho \vect{x} \times \vect{a} \, \dd V, $$
 
 接下来便是针对同一点 $\vect{x}$ 的力矩：
 
-$$ \int_{\partial V} \vect{x}\times \vect{t} \,\mathrm{d}A + \int_V \vect{x}\times \vect{b}\,\mathrm{d}V. $$
+$$ \int_{\partial V} \vect{x}\times \vect{t} \,\dd A + \int_V \vect{x}\times \vect{b}\,\dd V. $$
 
 把上面两个式子连起来，就得到：
 
-$$ \int_V \rho \vect{x} \times \vect{a} \, \mathrm{d} V = \int_{\partial V} \vect{x}\times \vect{t} \,\mathrm{d}A + \int_V \vect{x}\times \vect{b}\,\mathrm{d}V.$$
+$$ \int_V \rho \vect{x} \times \vect{a} \, \dd V = \int_{\partial V} \vect{x}\times \vect{t} \,\dd A + \int_V \vect{x}\times \vect{b}\,\dd V.$$
 
 我们又面对了那个问题，即怎么将积分号去掉，或者说，怎么将面力部分的面积分化成体积分。为了解决这个问题，我们要引入重要的概念以及一个重要定理，即 *应力* 与 *Cauchy 应力定理*。
 
@@ -189,13 +197,13 @@ $$ \int_V \rho \vect{x} \times \vect{a} \, \mathrm{d} V = \int_{\partial V} \vec
 >
 > 材料体内部截面上的面力 $\vect{t}$ 只取决于该面的法向 $\vect{n}$，且呈线性关系：
 >
-> $$ \vect{t} = \cvect{\sigma}(\vect{n}) = \cvect{\sigma} \vect{n}.$$
+> $$ \vect{t} = \stress(\vect{n}) = \stress \vect{n}.$$
 
-这里第一个等号的含义是 $\vect{t}$ 只取决于 $\vect{n}$，这里的 $\cvect{\sigma}$ 是一个只接收 $\vect{n}$ 的映射，而第二个等号则表明 $\cvect{\sigma}$ 是一个线性映射，因此可以直接写作 $\cvect{\sigma} \vect{n}$。我们也不多卖关子，实际上我们可以就这样定义 *应力*：
+这里第一个等号的含义是 $\vect{t}$ 只取决于 $\vect{n}$，这里的 $\stress$ 是一个只接收 $\vect{n}$ 的映射，而第二个等号则表明 $\stress$ 是一个线性映射，也是一个二阶张量，因此可以直接写作 $\stress \vect{n}$。这里实际上是两个张量之间的点积 $\stress \cdot \vect{n}$，省略了之间的点积记号。我们也不多卖关子，实际上我们可以就这样定义 *应力*：
 
 > [!DEF] Cauchy 应力张量
 >
-> 称 Cauchy 应力定理中的线性映射 $\cvect{\sigma}$ 为 Cauchy 应力张量。
+> 称 Cauchy 应力定理中的二阶张量 $\stress$ 为 Cauchy 应力张量。
 
 怎么定义得到的是所谓的 *Cauchy 应力张量*？这是因为应力有许多种定义方法，或者说在不同的情况下有不同的表示。这里用这种方式表达出的是经典的 Cauchy 应力张量。
 
@@ -207,28 +215,28 @@ $$ \int_V \rho \vect{x} \times \vect{a} \, \mathrm{d} V = \int_{\partial V} \vec
 
 ![Cauchy 应力定理](cauchy-stress-theorem.png){width="50%"}
 
-我们考虑材料中的一个四面体微元，它的一个顶点置于原点 $O$，另外三个顶点 $A, B, C$ 在三条坐标轴上，三个面与三条坐标轴相垂直，而最后一个面 $ABC$ 则是 “倾斜” 的，记面 $ABC$ 的法向量为 $\vect{n}$，从原点到 $ABC$ 的距离为 $h$，$ABC$ 的面积为 $\mathrm{d}A$，与三个轴垂直的面的面积则可以用 $\vect{n}$ 在三条轴上的投影与 $\mathrm{d}A$ 来表示，这里记为 $\mathrm{d}A_{i} = n_i\mathrm{d}A$，其中 $n_i$ 是斜面法向量 $\vect{n}$ 在第 $i$ 个坐标轴下的分量。最后记四面体 $OABC$ 的体积为 $\mathrm{d} V$，密度为 $\rho$，则该四面体材料的质量为 $\mathrm{d}m = \rho \mathrm{d} V$。
+我们考虑材料中的一个四面体微元，它的一个顶点置于原点 $O$，另外三个顶点 $A, B, C$ 在三条坐标轴上，三个面与三条坐标轴相垂直，而最后一个面 $ABC$ 则是 “倾斜” 的，记面 $ABC$ 的法向量为 $\vect{n}$，从原点到 $ABC$ 的距离为 $h$，$ABC$ 的面积为 $\dd A$，与三个轴垂直的面的面积则可以用 $\vect{n}$ 在三条轴上的投影与 $\dd A$ 来表示，这里记为 $\dd A_{i} = n_i\dd A$，其中 $n_i$ 是斜面法向量 $\vect{n}$ 在第 $i$ 个坐标轴下的分量。最后记四面体 $OABC$ 的体积为 $\dd V$，密度为 $\rho$，则该四面体材料的质量为 $\dd m = \rho \dd V$。
 
 接下来我们开始证明。
 
 > [!PROOF] Cauchy 应力定理
-> 检查这个四面体受到外力情况。这里列出来了每个面受到的面力，斜面上的面力为 $\vect{t}^{(\vect{n})} \mathrm{d} A$，其余三个面的面力分别为 $\vect{t}^{(-\vect{e}_i)}\mathrm{d}A_i = \vect{t}^{(-\vect{e}_i)}n_i \mathrm{d}A$。由于牛顿第三定律，$\vect{t}^{(-\vect{e}_i)} = -\vect{t}^{(\vect{e}_i)}$，则整个四面体受到的总面力为：
+> 检查这个四面体受到外力情况。这里列出来了每个面受到的面力，斜面上的面力为 $\vect{t}^{(\vect{n})} \dd A$，上标括号内表示该点处面力考虑的法向，其余三个面的面力分别为 $\vect{t}^{(-\vect{e}_i)}\dd A_i = \vect{t}^{(-\vect{e}_i)}n_i \dd A$。由于牛顿第三定律，$\vect{t}^{(-\vect{e}_i)} = -\vect{t}^{(\vect{e}_i)}$，则整个四面体受到的总面力为：
 >
-> $$ \int_{\partial V} \vect{t}\,\mathrm{d} A = \vect{t}^{(\vect{n})} - \sum_{i} n_i \vect{t}^{(\vect{e}_i)} \mathrm{d} A$$
+> $$ \int_{\partial V} \vect{t}\,\dd A = \vect{t}^{(\vect{n})} - \sum_{i} n_i \vect{t}^{(\vect{e}_i)} \dd A$$
 >
 > 利用动量守恒，我们有：
 >
-> $$ \int_V \rho \vect{a} \,\mathrm{d} V =  \int_{\partial V} \vect{t} \,\mathrm{d} A + \int_{V} \vect{b} \,\mathrm{d} V,$$
+> $$ \int_V \rho \vect{a} \,\dd V =  \int_{\partial V} \vect{t} \,\dd A + \int_{V} \vect{b} \,\dd V,$$
 > 
 > 考虑到四面体微元内的体力与动量，得到：
 > 
-> $$ \rho \vect{a}\,\mathrm{d}V = \vect{t}^{(\vect{n})} - \sum_{i} n_i \vect{t}^{(\vect{e}_i)} \mathrm{d} A + \vect{b}\,\mathrm{d}V,$$
+> $$ \rho \vect{a}\,\dd V = \vect{t}^{(\vect{n})} - \sum_{i} n_i \vect{t}^{(\vect{e}_i)} \dd A + \vect{b}\,\dd V,$$
 > 
-> 我们将含有体积元 $\mathrm{d} V$ 的项挪到一边，有：
+> 我们将含有体积元 $\dd V$ 的项挪到一边，有：
 > 
-> $$ (\rho \vect{a} - \vect{b})\,\mathrm{d}V = \vect{t}^{(\vect{n})} - \sum_{i} n_i \vect{t}^{(\vect{e}_i)} \mathrm{d} A.$$
+> $$ (\rho \vect{a} - \vect{b})\,\dd V = \vect{t}^{(\vect{n})} - \sum_{i} n_i \vect{t}^{(\vect{e}_i)} \dd A.$$
 > 
-> 现在，考虑该四面体的体积，$\mathrm{d} V = h \mathrm{d}A / 3$，我们就可以在等式两边约去 $\mathrm{d} A$，得到：
+> 现在，考虑该四面体的体积，$\dd V = h \dd A / 3$，我们就可以在等式两边约去 $\dd A$，得到：
 > 
 > $$ \frac{h}{3}(\rho \vect{a} - \vect{b}) = \vect{t}^{(\vect{n})} - \sum_{i} n_i \vect{t}^{(\vect{e}_i)}.$$
 > 
@@ -242,7 +250,7 @@ $$ \int_V \rho \vect{x} \times \vect{a} \, \mathrm{d} V = \int_{\partial V} \vec
 > 
 > 自此，我们将 $t^{(\vect{e}_j)}_i$ 写作 $\sigma_{ij}$，就得到了：
 > 
-> $$ \vect{t}^{(\vect{n})} = \cvect{\sigma}\vect{n},$$
+> $$ \vect{t}^{(\vect{n})} = \stress\vect{n},$$
 > 
 > Cauchy 应力定理得证。
 
@@ -255,33 +263,32 @@ $$ \int_V \rho \vect{x} \times \vect{a} \, \mathrm{d} V = \int_{\partial V} \vec
 有了这个定理，我们终于可以摘掉动量守恒中的积分号了。将这个结论代回动量守恒的积分表达式中，我们得到：
 
 $$
-\int_V \rho \vect{a} \,\mathrm{d} V =  \int_{\partial V} \cvect{\sigma}\vect{n} \,\mathrm{d} A + \int_{V} \vect{b} \,\mathrm{d} V,
+\int_V \rho \vect{a} \,\dd V =  \int_{\partial V} \stress\vect{n} \,\dd A + \int_{V} \vect{b} \,\dd V,
 $$
 
 注意到这里对材料表面积分的项中显式地乘了法向量，我们知道对向量场而言有经典高斯散度定理：
 
-$$ \int_{\partial V} \vect{v}\cdot\vect{n} \,\mathrm{d} A =  \int_{V} \nabla \cdot \vect{v} \,\mathrm{d} V $$
+$$ \int_{\partial V} \vect{v}\cdot\vect{n} \,\dd A =  \int_{V} \nabla \cdot \vect{v} \,\dd V $$
 
-那么对于一个线性映射 $\cvect{\sigma}$ 而言，还有类似的散度定理吗？有的！这里我们不加证明地给出 *张量场* 的散度定理：
+那么对于一个线性映射 $\stress$ 而言，还有类似的散度定理吗？有的！这里我们不加证明地给出 *张量场* 的散度定理：
 
 > [!THM] 散度定理
 >
 > 对于在三维开集 $S$ 上定义的二阶张量场 $\vect{T}$，有：
 >
-> $$ \int_{\partial S} \vect{Tn} \,\mathrm{d} A = \int_{S} \nabla \cdot \vect{T} \,\mathrm{d} V,$$
+> $$ \int_{\partial S} \vect{Tn} \,\dd A = \int_{S} \nabla \cdot \vect{T} \,\dd V,$$
 >
 > 用分量表示为：
 > 
-> $$ \int_{\partial S} T_{ij}n_{j}\,\mathrm{d} A = \int_{S} \partial_j T_{ij} \,\mathrm{d} V.$$
+> $$ \int_{\partial S} T_{ij}n_{j}\,\dd A = \int_{S} \partial_j T_{ij} \,\dd V.$$
 
+这里 $\vect{Tn}$ 是两个张量的点积，其实是 $\vect{T}\cdot\vect{n}$。那么，由张量的散度定理，上面动量守恒的表达式可以进一步化为：
 
-那么，由张量的散度定理，上面动量守恒的表达式可以进一步化为：
-
-$$ \int_V \rho \vect{a} \,\mathrm{d} V =  \int_{V} \nabla \cdot \cvect{\sigma} \,\mathrm{d} V + \int_{V} \vect{b} \,\mathrm{d} V, $$
+$$ \int_V \rho \vect{a} \,\dd V =  \int_{V} \nabla \cdot \stress \,\dd V + \int_{V} \vect{b} \,\dd V, $$
 
 至此，摘掉积分号就有：
 
-$$ \rho \vect{a} = \nabla\cdot\cvect{\sigma} + \vect{b},$$
+$$ \rho \vect{a} = \nabla\cdot\stress + \vect{b},$$
 
 写作指标记号则有：
 
@@ -291,27 +298,25 @@ $$ \rho a_i = \partial_j \sigma_{ij} + b_i. $$
 
 对角动量守恒而言，我们也可以采用类似的推导：
 
-$$ \int_V \rho \vect{x} \times \vect{a} \, \mathrm{d} V = \int_{\partial V} \vect{x}\times \vect{t} \,\mathrm{d}A + \int_V \vect{x}\times \vect{b}\,\mathrm{d}V.$$
+$$ \int_V \rho \vect{x} \times \vect{a} \, \dd V = \int_{\partial V} \vect{x}\times \vect{t} \,\dd A + \int_V \vect{x}\times \vect{b}\,\dd V.$$
 
 应用 Cauchy 应力定理，就有：
 
-$$ \int_V \rho \vect{x} \times \vect{a} \, \mathrm{d} V = \int_{\partial V} \vect{x}\times (\cvect{\sigma}\vect{n}) \,\mathrm{d}A + \int_V \vect{x}\times \vect{b}\,\mathrm{d}V.$$
+$$ \int_V \rho \vect{x} \times \vect{a} \, \dd V = \int_{\partial V} \vect{x}\times (\stress\vect{n}) \,\dd A + \int_V \vect{x}\times \vect{b}\,\dd V.$$
 
 我们将面力相关的部分摘出来，此时我们遇到一个问题：怎么在有叉乘的情况下使用散度定理？好消息是，我们可以将被积的部分进行一些改造：
 
-$$ \vect{x}\times(\cvect{\sigma}\vect{n}) = (\vect{x}\times\cvect{\sigma}) \vect{n},$$
+$$ \vect{x}\times(\stress\vect{n}) = (\vect{x}\times\stress) \vect{n},$$
 
-等号右侧括号内是由位置矢量 $\vect{x}$ 与 Cauchy 应力张量 $\cvect{\sigma}$ 组合形成的一个新的二阶张量，此时我们可以对这个整体应用散度定理：
+等号右侧括号内是由位置矢量 $\vect{x}$ 与 Cauchy 应力张量 $\stress$ 组合形成的一个新的二阶张量，此时我们可以对这个整体应用散度定理：
 
-$$ \int_{\partial V} \vect{x}\times (\cvect{\sigma}\vect{n}) \,\mathrm{d}A = \int_{V} \nabla\cdot(\vect{x}\times\cvect{\sigma}) \,\mathrm{d}V $$
+$$ \int_{\partial V} \vect{x}\times (\stress\vect{n}) \,\dd A = \int_{V} \nabla\cdot(\vect{x}\times\stress) \,\dd V $$
 
 此时我们代回原来的角动量守恒表达式中，就可以脱去积分号，得到：
 
-$$ \rho \vect{x} \times \vect{a} = \nabla\cdot(\vect{x}\times\cvect{\sigma}) + \vect{x}\times \vect{b}.$$
+$$ \rho \vect{x} \times \vect{a} = \nabla\cdot(\vect{x}\times\stress) + \vect{x}\times \vect{b}.$$
 
-这个表达式的形式很像我们前面通过动量守恒得到的结果，区别在于这里散度部分没有展开。
-
-这一步要怎么展开呢？一个向量场叉乘上张量场，它的散度要怎么表达？这里我们必须将它写成分量表达式：
+这个表达式的形式很像我们前面通过动量守恒得到的结果，区别在于这里散度部分没有展开。那应该怎么做呢？一个向量场叉乘上张量场，它的散度要怎么表达？这里我们必须将它写成分量表达式：
 
 $$ \partial_l (\epsilon_{ijk}x_j \sigma_{kl}),$$
 
@@ -319,21 +324,21 @@ $$ \partial_l (\epsilon_{ijk}x_j \sigma_{kl}),$$
 
 $$ \epsilon_{ijk} (\partial_l x_j) \sigma_{kl} + \epsilon_{ijk}  x_j \partial_l \sigma_{kl},$$
 
-由于第二项明显是 $\vect{x}$ 与 $\cvect{\sigma}$ 的叉积，我们把这个式子写回张量记号，得到：
+由于第二项明显是 $\vect{x}$ 与 $\stress$ 的叉积，我们把这个式子写回张量记号，得到：
 
-$$ \nabla\cdot(\vect{x}\times\cvect{\sigma}) = \cvect{\epsilon}\colon(\tran{(\nabla\vect{x})} \cvect{\sigma}) + \vect{x} \times \nabla\cdot\cvect{\sigma},$$
+$$ \nabla\cdot(\vect{x}\times\stress) = \cvect{\epsilon}\colon(\tran{(\nabla\vect{x})} \stress) + \vect{x} \times \nabla\cdot\stress,$$
 
 我们可以先暂时不管右侧第一项，看看带回去会发生什么。将上式代回脱去积分号的角动量表达式中，做一下移项，将和位置矢量叉乘相关的项移到一边，将上面不知道什么东西的项移到另一边，就有：
 
-$$ \cvect{\epsilon}\colon(\tran{(\nabla\vect{x})} \cvect{\sigma}) =  \rho \vect{x} \times \vect{a} - (\vect{x} \times \nabla\cdot\cvect{\sigma} + \vect{x}\times \vect{b}), $$
+$$ \cvect{\epsilon}\colon(\tran{(\nabla\vect{x})} \stress) =  \rho \vect{x} \times \vect{a} - (\vect{x} \times \nabla\cdot\stress + \vect{x}\times \vect{b}), $$
 
 提出叉乘后，我们发现：
 
-$$ \cvect{\epsilon}\colon(\tran{(\nabla\vect{x})} \cvect{\sigma}) = \vect{x}\times(\rho \vect{a} - \nabla\cdot\cvect{\sigma} - \vect{b}) $$
+$$ \cvect{\epsilon}\colon(\tran{(\nabla\vect{x})} \stress) = \vect{x}\times(\rho \vect{a} - \nabla\cdot\stress - \vect{b}).$$
 
 哦！括号里的东西很像是动量定理！那它其实是 $\vect{0}$ 诶！于是我们得到：
 
-$$ \cvect{\epsilon}\colon(\tran{(\nabla\vect{x})} \cvect{\sigma}) = \vect{0}. $$
+$$ \cvect{\epsilon}\colon(\tran{(\nabla\vect{x})} \stress) = \vect{0}. $$
 
 最后，我们把它展开成指标记号来看。此时有：
 
@@ -355,8 +360,168 @@ $$ \sigma_{ij} = \sigma_{ji},$$
 
 ### 位移与变形梯度
 
-考虑材料体内一点 $p$ 在时刻 $t = t_0$ 时的位置 $\vect{x}_0$，它在经过时间 $\Delta t$ 的变形后得到了在 $t = t_1$ 时的位置 $\vect{x}_1$，则我们说 $p$ 的位移 $\vect{u}$ 为 
+考虑材料体内一点 $p$，它在时刻 $t = 0$ 时记为 $p_0$，位置为 $\vect{x}$，它在变形后记为 $p_t$，位置为 $\vect{y}$，则我们说位移 $\vect{u}$ 场在 $\vect{x}$ 点为：  
 
-$$\vect{u} = \vect{x}_1 - \vect{x}_0.$$
+$$\vect{u}(\vect{x}) = \vect{y} - \vect{x}.$$
 
+类似的，设有材料点 $q$ 从初始位置 $\vect{x}+\dd \vect{x}$ 经过移动后到了 $\vect{y}+\dd \vect{y}$，我们记 $q$ 的位移为 
 
+$$\vect{u}(\vect{x} + \dd \vect{x}) = (\vect{y}+\dd \vect{y}) - (\vect{x}+\dd \vect{x}) = \vect{u}(\vect{x}) + (\dd \vect{y} - \dd \vect{x}).$$
+
+我们记 $\dd \vect{y} - \dd \vect{x}$ 为 $\dd \vect{u}$，则 $\vect{u}(\vect{x} + \dd \vect{x}) - \vect{u}(\vect{x}) = \dd\vect{u}$。 值得注意的是，$\dd\vect{u}$ 代表的不是时间上的变化，而是两个线元之间的差值。我们将上面的过程汇总成一张图：
+
+![连续体变形示意图](continuum-deformation.png){width="70%"}
+
+感谢 AI 大人以及 [Finite strain theory - Wikipedia](https://en.wikipedia.org/wiki/Finite_strain_theory) 提供的图，在原图的基础上进行了些许改动。
+
+根据上面的整个过程，我们可以说是 $\vect{u}$ 这个位移场在作用到材料体后，材料的位置场 $\vect{x}$ 变成了 $\vect{y}$，那么线元 $\dd\vect{x}$ 与 $\dd\vect{u}$ 的关系是什么样子的呢？根据 $\vect{u}$ 的定义式，我们有
+
+$$ \vect{y} = \vect{x} + \vect{u},$$
+
+我们在两端对 $\vect{x}$ 求全导数，则：
+
+$$ \frac{\dd\vect{y}}{\dd\vect{x}} = \mat{I} + \frac{\dd\vect{u}}{\dd\vect{x}},$$
+
+其中 $\mat{I}$ 是二阶单位张量，写成矩阵形式就是我们熟悉的单位阵。根据全微分的定义，我们有：
+
+$$ \dd\vect{y} = \frac{\dd\vect{y}}{\dd\vect{x}}\dd\vect{x} = (\mat{I} + \frac{\dd\vect{u}}{\dd\vect{x}})\dd\vect{x}, $$
+
+考虑到对 $\vect{x}$ 这样求导实际上是求梯度，于是有：
+
+$$ \dd\vect{y} = (\mat{I} + \nabla \vect{u})\dd\vect{x}, $$
+
+最后我们得到:
+
+$$ \dd\vect{u} = \nabla\vect{u}\,\dd\vect{x}.$$
+
+这个式子也可以通过对 $\vect{u}(\vect{x} + \dd\vect{x})$ 在 $\vect{x}$ 处展开并忽略高阶项得到。由于 $\dd\vect{y}$ 和 $\dd\vect{x}$ 之间的这个关系太常用，我们将它记为 $\mat{F}$，称为 *变形梯度张量*：
+
+> [!DEF] 变形梯度张量
+>
+> 称变形后位置场 $\vect{y}$ 对位置 $\vect{x}$ 的偏导为变形梯度张量 $\mat{F}$：
+>
+> $$ \mat{F} = \frac{\dd\vect{y}}{\dd\vect{x}} = \mat{I} + \nabla \vect{u}, $$
+>
+> 其中 $\vect{u}$ 为 $\vect{y} - \vect{x}$。上式的指标记号为：
+>
+> $$ F_{ij} = \delta_{ij} + \partial_j u_i. $$
+
+在连续介质力学中，变形梯度张量出于中心的地位，它联系了材料体内的位置与将会发生的变形量。然而这样的量不能直观说明材料微元的长度变化情况，因此我们需要进一步处理它，这就引出了我们熟悉的另一个概念：*应变*
+
+### 应变
+
+我们可以考察变形后与变形前线元长度的变化。线元长度可以由线元与自己内积得到，借用上一节中的线元记号，变形后的线元与变形前的线元长度差为：
+
+$$ \dd\vect{y}\t \dd\vect{y} - \dd\vect{x}\t\dd\vect{x} = (\mat{F}\dd\vect{x})\t  (\mat{F}\dd\vect{x}) - \dd\vect{x}\t\dd\vect{x} = \dd\vect{x}\t \mat{F}\t \mat{F}\dd\vect{x} - \dd\vect{x}\t\dd\vect{x}.$$
+
+在上式最右侧把 $\dd\vect{x}\t$ 和 $\dd\vect{x}$ 在左右两边提出来，就得到：
+
+$$ \dd\vect{y}\t \dd\vect{y} - \dd\vect{x}\t\dd\vect{x} =  \dd\vect{x}\t (\mat{F}\t \mat{F} - \mat{I}) \dd\vect{x}.$$
+
+我们将 $\mat{F}$ 的定义带入 $\mat{F}\t \mat{F}$ 中并展开，得到：
+
+$$ \mat{F}\t \mat{F} =  (\mat{I} + \nabla \vect{u})\t (\mat{I} + \nabla \vect{u}) - \mat{I} = \mat{I} + \nabla \vect{u}\t + \nabla \vect{u} + \nabla \vect{u}\t\nabla \vect{u}.$$
+
+现在考虑这里的 $\nabla \vect{u}\t\nabla \vect{u}$，它是一个二阶项，在 *位移极小时* 可以忽略掉，此时将上式代回，就得到了：
+
+$$ \dd\vect{y}\t \dd\vect{y} - \dd\vect{x}\t\dd\vect{x} = \dd\vect{x}\t (\nabla \vect{u}\t + \nabla \vect{u}) \dd\vect{x}.$$
+
+此时我们就可以定义 *两种* 应变了：
+
+> [!DEF] Green-Lagrange 应变张量
+>
+> 设有材料点变形过程中的变形梯度张量 $\mat{F}$，定义 Green-Lagrange 应变为
+>
+> $$ \mat{E} = \frac{1}{2} (\mat{F}\t\mat{F} - \mat{I}),$$
+>
+> 其中 $\mat{I}$ 为二阶单位张量。
+
+这个应变张量是连续介质力学中非常常用的张量，我们后续简记为 GL 应变张量。除了这种应变张量外，当我们考虑的变形只有很小的程度，以至于可以忽略上面所说的二阶项时，我们得到了通常的 *应变张量*：
+
+> [!DEF] 小应变张量
+>
+> 设有小位移场 $\vect{u}$，定义（小）应变张量为：
+>
+> $$ \strain = \frac{1}{2} (\nabla\vect{u}\t + \nabla\vect{u}).$$
+
+您也许会有一个问题：为什么要除以 $2$？这一点要从小应变张量出发，且有一些历史原因。对于一个任意的二阶张量 $\vect{a}$，它的矩阵表示中可以采用加法分解分离出 *对称部分* $\sym \vect{a}$ 与 *反对称部分* $\asym \vect{a}$：
+
+$$ \vect{a} = \sym \vect{a} + \asym \vect{a}, $$
+
+而它的对称部分 $\sym \vect{a}$ 正是
+
+$$ \sym\vect{a} = \frac{1}{2} (\nabla\vect{a}\t + \nabla\vect{a}).$$
+
+因此，应变张量实际上可以记为 $\strain = \sym(\nabla \vect{u})$。而由于 GL 应变需要在小变形极限下等于小应变张量，因此自然也应该要除以 $2$。
+
+根据定义，不难发现两种应变张量都是对称的。
+
+## 应力与应变
+
+至此我们终于集齐了应力与应变，连续介质力学中几乎是最重要的两个概念。本节我们专注于这两个概念。
+
+### 对称性与 Voigt 记号
+
+从前面对二者的介绍中，应力与应变都是二阶对称张量，考虑到二者都是在三维空间中的，因此写作矩阵形式时它们都成为 $3\times 3$ 的矩阵，但对称性又会让它们都只有 $6$ 个独立分量。在工程计算上，人们常常用 Voigt 记号，把应力与应变张量记作一个 $6$ 维向量：
+
+$$ \stress = \begin{bmatrix}
+    \sigma_{11}\\
+    \sigma_{22}\\
+    \sigma_{33}\\
+    \sigma_{23}\\
+    \sigma_{13}\\
+    \sigma_{12}
+\end{bmatrix} = \begin{bmatrix}
+    \sigma_{1}\\
+    \sigma_{2}\\
+    \sigma_{3}\\
+    \sigma_{4}\\
+    \sigma_{5}\\
+    \sigma_{6}
+\end{bmatrix}, \qquad \strain = \begin{bmatrix}
+    \varepsilon_{11}\\
+    \varepsilon_{22}\\
+    \varepsilon_{33}\\
+    \varepsilon_{23}\\
+    \varepsilon_{13}\\
+    \varepsilon_{12}
+\end{bmatrix} = \begin{bmatrix}
+    \varepsilon_{1}\\
+    \varepsilon_{2}\\
+    \varepsilon_{3}\\
+    \varepsilon_{4}\\
+    \varepsilon_{5}\\
+    \varepsilon_{6}
+\end{bmatrix}.$$
+
+这种记号会在下一节讨论弹性常数时发挥重要的作用。
+
+### 弹性与弹性模量
+
+根据大量的力学实验，人们总结出了材料的 *弹性限度*，在弹性限度内应力与应变之间满足守恒关系：
+
+$$ \stress = \mat{C} : \strain,$$
+
+其中 $\mat{C}$ 是一个四阶张量，只和材料体本身有关。它被称为 *弹性模量*，或者 *弹性张量*、*刚度张量* 等。这个守恒关系在一维宏观拉力作用下的表现就是我们熟知的 Hooke（胡克）定律，而弹性张量在此时成为一个标量，称为 *杨氏模量*（Young's Modulus）。
+
+另外，在材料超出弹性限度后，若变形程度不大（小变形），我们可以将应变进行加法分解，分解为弹性部分和非弹性（塑性）部分：
+
+$$\strain = \strain_e + \strain_p,$$
+
+此时称弹性和塑性的部分分别为所谓 *弹性应变* 和 *塑性应变*，而弹性应变依旧是符合上面的守恒关系的，因此这个守恒关系在小变形限度内可以改写为：
+
+$$ \stress = \mat{C}:(\strain - \strain_p),$$
+
+这个关系我们可以称之为 *材料的弹性本构*。
+
+有趣的是，这里我们讨论的 *弹性*，并不是我们日常生活中的弹性。在材料学中我们说某个材料弹性好一般是说它的弹性模量大，而在日常生活中我们说弹性好，大概是物体变形后能不能很快恢复，或者某个物体的 *弹跳性能*，比如一个篮球在自由落体后能弹得很高，而一个铁球很可能只能砸到地上然后出现一个小坑（或者大坑，取决于铁球的大小），并不会弹跳很高（除非铁球很小）。但是不论是哪种语境，弹性模量都会影响材料的 *弹性*。
+
+## 总结
+
+本节我们介绍了一些连续介质力学中的几个基本概念和基本数学工具，并在连续介质力学框架下探究了动量守恒和角动量守恒，进一步从 Cauchy 应力定理得到了 *应力* 的概念和它的对称的特点，从变形过程得到了 *应变* 和 *变形梯度张量* 的概念。最后我们指出应力与应变之间存在关系，二者通过 *弹性模量* 联系起来。
+
+实际上我本人很希望能在完成线性代数笔记之后再开始这一系列，但是由于线性代数的坑实在是太大了……我只能罗列几个数学公式，然后以它们为基础直接发展力学理论了。事实上，很多概念都需要得到进一步的解释，比如究竟什么是张量，张量为什么和线性映射、矩阵之类的东西可以联系在一起，以及上面的 *内积* 及其他的一些公式为什么很突兀地使用到了转置。不过如果只是跟着看看笔记内容的话，我相信应该也还算是自洽的，这些内容后面可能会在线性代数笔记系列中一点点给出吧。
+
+另外上面的公式推导说实在的确实离不开 AI 的辅助，在写这篇博客的时候有太多的神秘数学计算突然蹦出来，以及一些名词辨析等等，没有 AI 的辅助有点寸步难行了。AI 还是太伟大了，不过本文也是笔者自己苦思冥想之后折腾出来的，并不是 AI slop 的产物。有任何的错误希望正在读这里的您可以多包容。
+
+下一节我们将讨论弹性模量的一些特点，并多聊一聊 *其他* 的应力，以及所谓的 *能量对偶* 是什么，这将为后面的力学计算提供理论基础。
