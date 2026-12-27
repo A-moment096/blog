@@ -23,11 +23,11 @@
     {{ else }}
         {{ with try (resources.GetRemote $url) }}
             {{ with .Err }}
-                {{ errorf "%s" . }}
+                {{ warnf "Using original image URL after download failed: %s" . }}
             {{ else with .Value }}
                 {{ $resource = . }}
             {{ else }}
-                {{ errorf "Unable to get remote resource %q" $url }}
+                {{ warnf "Remote image unavailable, using original URL %q" $url }}
             {{ end }}
         {{ end }}   
     {{ end }}
